@@ -1,1 +1,1 @@
-Welcome to the sqltyped wiki!
+[User guide](https://github.com/jonifreeman/sqltyped/wiki/User-guide)
