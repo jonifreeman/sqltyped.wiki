@@ -114,7 +114,7 @@ Basic data access and data modifications are supported.
     res4: String = Joe
 
     scala> val p5 = p.modify(name)((s: String) => s.length)
-    scala> p5 get lname
+    scala> p5 get name
     res5: Int = 3
 ```
 
