@@ -34,4 +34,110 @@ TBD
 <a id="records"></a>
 # Working with records
 
+## Introduction
+
+Record is a type safe list of key-value pairs. Scala does not have a native record system but they can be emulated with HLists. Before going into details how to do that let's just recap how records differ from case classes, a native Scala construct.
+
+Scala provides us case classes which are very nice to represent data.
+
+```scala
+    case class Person(name: String, age: Int)
+
+    val p = Person("Joe", 36)
+```
+
+While case classes are nice there are some limitations.
+
+* case classes must be named
+* we cannot easily modify the schema of a case class (add or remove fields)
+
+Often those limitations do not matter but a data structure which lifts
+those restrictions would be quite nice to represent data read from database.
+After all, we do not have a name for each SELECT query and sometimes we like 
+to add (or remove) something to the query results before further processing.
+
+The above data can be represented as an extensible record too.
+
+```scala
+    record Person = { name: String, age: Int }
+
+    val p = Person { name = "Joe", age = 36 }
+```
+
+Now, of course that's not valid Scala syntax. Like said, we do not have a first-class record system available. Fortunately emulating those with HLists turns 
+out to work quite ok.
+
+```scala
+    object name
+    object age
+    type Person = (name.type, String) :: (age.type, Int) :: HNil
+
+    val p: Person = (name -> "Joe") :: (age -> 36) :: HNil
+```
+
+We defined types for record keys: name and age. Then defined a record
+as a HList of key/value pairs. A bit verbose but naming is optional.
+
+```scala
+    object name
+    object age
+
+    val p = (name -> "Joe") :: (age -> 36) :: HNil
+```
+
+## Using records
+
+Basic data access and data modifications are supported.
+
+```scala
+    scala> val p = (name -> "Joe") :: (age -> 36) :: HNil
+
+    scala> p get name
+    res0: String = Joe
+
+    scala> object lname
+    scala> p get lname
+    <console>:19: error: No such key lname.type
+                  p get lname
+
+    scala> val p2 = (lname -> "Doe") :: p
+    scala> p2 get lname
+    res3: String = Doe
+
+    scala> val p3 = p removeKey name
+    scala> p3 get name
+    <console>:19: error: No such key name.type
+                  p3 get name
+
+    scala> val p4 = p renameKey(name, lname)
+    scala> p4 get lname
+    res4: String = Joe
+
+    scala> val p5 = p.modify(name)((s: String) => s.length)
+    scala> p5 get lname
+    res5: Int = 3
+```
+
+Advanced use is possible by using HList utilities provided by Shapeless. 
+Like mapping over record fields.
+
+```scala
+    object toUpper extends Poly1 {
+      implicit def stringToUpper[K] = at[(K, String)] {
+        case (k, v) => (k, v.toUpperCase)
+      }
+
+      implicit def otherTypes[K, V] = at[(K, V)](identity)
+    }
+
+    scala> val p6 = p map toUpper
+    scala> p6 get name
+    res6: String = JOE
+```
+
+We have to define toUpper as a polymorphic function. If a value is of type
+String, we upcase it. For other types we just use identity function.
+
+## JSON example
+
 TBD
