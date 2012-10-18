@@ -92,8 +92,10 @@ Basic data access and data modifications are supported.
 ```scala
     scala> val p = (name -> "Joe") :: (age -> 36) :: HNil
 
+    scala> p.show
+    res0: String = { name = Joe, age = 36 }
     scala> p get name
-    res0: String = Joe
+    res1: String = Joe
 
     scala> object lname
     scala> p get lname
@@ -101,17 +103,17 @@ Basic data access and data modifications are supported.
                   p get lname
 
     scala> val p2 = (lname -> "Doe") :: p
+    scala> res2: String = { lname = Doe, name = Joe, age = 36 }
     scala> p2 get lname
     res3: String = Doe
 
     scala> val p3 = p removeKey name
-    scala> p3 get name
-    <console>:19: error: No such key name.type
-                  p3 get name
+    scala> p3.show
+    res3: String = { age = 36 }
 
     scala> val p4 = p renameKey(name, lname)
-    scala> p4 get lname
-    res4: String = Joe
+    scala> p4.show
+    res4: String = { lname = Joe, age = 36 }
 
     scala> val p5 = p.modify(name)((s: String) => s.length)
     scala> p5 get name
@@ -131,8 +133,8 @@ Like mapping over record fields.
     }
 
     scala> val p6 = p map toUpper
-    scala> p6 get name
-    res6: String = JOE
+    scala> p6.show
+    res6: String = { name = JOE, age = 36 }
 ```
 
 We have to define toUpper as a polymorphic function. If a value is of type
