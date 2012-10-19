@@ -23,7 +23,7 @@ Next phase resolves all table references to point to a concrete table. For insta
 ## Phase 3: type AST
 
 ```scala
-    Typer.infer(stmt: Ast.Statement[Table], useInputTags: Boolean): ?[TypedStatement]
+    Typer.infer(stmt: Statement[Table], useInputTags: Boolean): ?[TypedStatement]
 ```
 
 ## Phase 4: analyze AST
