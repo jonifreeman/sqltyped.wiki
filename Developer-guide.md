@@ -14,6 +14,8 @@ Compilation starts by parsing a SQL statement. Successful parsing produces ```St
 
 ## Phase 2: resolve tables
 
+Next phase resolves all table references to point to a concrete table. For instance, in a statement ```SELECT name, p.age from person p``` both columns reference a table ```Table("person")```.
+
 ```scala
     Ast.resolveTables(stmt: Statement[Option[String]]): ?[Statement[Table]]
 ```
