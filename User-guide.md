@@ -103,6 +103,7 @@ Basic data access and data modifications are supported.
                   p get lname
 
     scala> val p2 = (lname -> "Doe") :: p
+    scala> p2.show
     scala> res2: String = { lname = Doe, name = Joe, age = 36 }
     scala> p2 get lname
     res3: String = Doe
