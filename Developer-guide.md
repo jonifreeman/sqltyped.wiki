@@ -14,9 +14,21 @@ Compilation starts by parsing a SQL statement. Successful parsing produces State
 
 ## Phase 2: resolve tables
 
+```scala
+    Ast.resolveTables(stmt: Statement[Option[String]]): ?[Statement[Table]]
+```
+
 ## Phase 3: type AST
 
+```scala
+    Typer.infer(stmt: Ast.Statement[Table], useInputTags: Boolean): ?[TypedStatement]
+```
+
 ## Phase 4: analyze AST
+
+```scala
+    Analyzer.refine(stmt: TypedStatement): ?[TypedStatement]
+```
 
 ## Phase 5: code generation
 
