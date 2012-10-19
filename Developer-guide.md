@@ -2,6 +2,8 @@
 
 The macro is a minicompiler which takes SQL strings as an input and outputs Scala AST.
 
+![Phases](https://raw.github.com/jonifreeman/sqltyped/master/docs/phases.png)
+
 ## Phase 1: parse SQL
 
 ## Phase 2: resolve tables
