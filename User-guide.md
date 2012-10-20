@@ -40,6 +40,7 @@ To execute the query with ```apply``` function, an implicit ```java.sql.Connecti
 Sqltyped does not provide any connection pooling or transaction management solution. Existing solutions can be used instead. The integration is easy, just expose a connection as an implicit parameter as in following Slick example.
 
 ```scala
+    import scala.slick.session.Database
     val db = Database.forURL("jdbc:mysql://localhost:3306/sqltyped", 
                              driver = "com.mysql.jdbc.Driver", user = "root", password = "")
     implicit def conn = Database.threadLocalSession.conn
