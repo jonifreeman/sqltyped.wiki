@@ -25,11 +25,35 @@ Note, future versions will automatically create these types by using macro types
 
 ## Runtime configuration
 
+Function ```sql``` returns an instance of a ```QueryN``` where N is input arity. Concretely a query with two arguments, String and Int returns an instance of
 
+```scala
+   trait Query2[R] {
+     def apply(i1: String, i2: Int)(implicit conn: java.sql.Connection): List[R]
+   }
+```
+
+To execute the query with ```apply``` function, an implicit ```java.sql.Connection``` must be available.
 
 # Connection & transaction management
 
-TBD
+Sqltyped does not provide any connection pooling or transaction management solution. Existing solutions can be used instead. The integration is easy, just expose a connection as an implicit parameter as in following Slick example.
+
+```scala
+    val db = Database.forURL("jdbc:mysql://localhost:3306/sqltyped", 
+                             driver = "com.mysql.jdbc.Driver", user = "root", password = "")
+    implicit def conn = Database.threadLocalSession.conn
+
+    db withTransaction {
+      sql("update person set name=? where id=?").apply("danny", 1)
+      sql("update person set name=? where id=?").apply("fanny", 2)
+    }
+
+    db withSession {
+      sql("select name from person where id=?").apply(1)
+    }
+```
+
 
 <a id="records"></a>
 # Working with records
