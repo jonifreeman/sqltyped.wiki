@@ -1,6 +1,28 @@
 # Phases
 
-The sqltyped macro is a minicompiler which takes SQL string as an input and outputs Scala AST.
+The sqltyped macro is a minicompiler which takes SQL string as an input and outputs Scala AST. Effectively it turns this:
+
+```scala
+    sql("select name, age from person where age > ?")
+```
+
+into this:
+
+```scala
+    new Query1[I1, (name.type, String) :: (age.type, Int) :: HNil] { 
+      def apply(i1: I1)(implicit conn: Connection) = {
+        val stmt = conn.prepareStatement(sql)
+        stmt.setInt(i1)
+        withResultSet(stmt) { rs =>
+          val rows = collection.mutable.ListBuffer[(name.type, String) :: (age.type, Int) :: HNil]()
+          while (rs.next) {
+            rows.append((name -> rs.getString(1)) :: (age -> rs.getInt(2)) :: HNil)
+          }
+          rows.toList
+        }
+      }
+    }
+```
 
 ![Phases](https://raw.github.com/jonifreeman/sqltyped/master/docs/phases.png)
 
@@ -38,5 +60,10 @@ In analysis phase types are refined. For instance by analyzing the query we can 
 
 ## Phase 5: code generation
 
+Finally Scala AST is generated and embedded into compiled program. 
+
+```scala
+    SqlMacro.codeGen(stmt: TypedStatement, sql: String): Tree
+```
 
 # Dialects
