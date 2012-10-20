@@ -28,7 +28,7 @@ It does the conversion in several phases.
 
 ![Phases](https://raw.github.com/jonifreeman/sqltyped/master/docs/phases.png)
 
-## Phase 1: parse SQL
+### Phase 1: parse SQL
 
 Compilation starts by parsing a SQL statement. Successful parsing produces ```Statement[Option[String]]```. Statement is internally used data type for SQL AST and is parameterized by type of table references in column definitions. For instance, in a statement ```SELECT name, p.age from person p``` column ```name``` has a table reference ```None```, and column ```age``` has a table reference ```Some("p")```.
 
@@ -36,7 +36,7 @@ Compilation starts by parsing a SQL statement. Successful parsing produces ```St
     SqlParser.parse(sql: String): ?[Statement[Option[String]]
 ```
 
-## Phase 2: resolve tables
+### Phase 2: resolve tables
 
 Next phase resolves all table references to point to a concrete table. For instance, in a statement ```SELECT name, p.age from person p``` both columns reference a table ```Table("person")```.
 
@@ -44,7 +44,7 @@ Next phase resolves all table references to point to a concrete table. For insta
     Ast.resolveTables(stmt: Statement[Option[String]]): ?[Statement[Table]]
 ```
 
-## Phase 3: type AST
+### Phase 3: type AST
 
 Typer infers input and output types of a statement by reading column types from database schema.
 
@@ -52,7 +52,7 @@ Typer infers input and output types of a statement by reading column types from 
     Typer.infer(stmt: Statement[Table], useInputTags: Boolean): ?[TypedStatement]
 ```
 
-## Phase 4: analyze AST
+### Phase 4: analyze AST
 
 In analysis phase types are refined. For instance by analyzing a query we can infer that the following query always returns exactly one row: ```select count(1) from person where age > ?```. Thus, its type can be refined from the initial type ```Int => List[Long]``` to a more exact ```Int => Long```.
 
@@ -60,7 +60,7 @@ In analysis phase types are refined. For instance by analyzing a query we can in
     Analyzer.refine(stmt: TypedStatement): ?[TypedStatement]
 ```
 
-## Phase 5: code generation
+### Phase 5: code generation
 
 Finally Scala AST is generated and embedded into compiled program. 
 
@@ -79,7 +79,7 @@ Various SQL dialects can be supported by providing an implementation of
     }
 ```
 
-## Extending SQL syntax
+### Extending SQL syntax
 
 Dialect specific SQL syntax is added by extending generic SqlParser. For instance, MysqlDialect adds support for ```ON DUPLICATE KEY UPDATE``` by adding following parsing to parsing of insert statements.
 
@@ -88,7 +88,7 @@ Dialect specific SQL syntax is added by extending generic SqlParser. For instanc
       "on".i ~> "duplicate".i ~> "key".i ~> "update".i ~> repsep(assignment, ",")
 ```
  
-## Extending built-in database functions
+### Extending built-in database function definitions
 
 Typer contains types of built-in functions provided by the database. New function definitions can be added there by extending ```extraAggregateFunctions``` or ```extraScalarFunctions```. For instance, MysqlDialect adds a defintion of ```datediff``` function.
 
