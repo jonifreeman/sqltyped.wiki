@@ -1,6 +1,6 @@
 # Configure
 
-## Compile time configuration
+### Compile time configuration
 
 The macro needs a connection to the database at compile time to read schema metadata. The connection is configured with following system properties:
 
@@ -23,7 +23,7 @@ In object ```Columns``` you need to create a type for each column accessed with 
 
 Note, future versions will automatically create these types by using macro types (not available in Scala yet).
 
-## Runtime configuration
+### Runtime configuration
 
 Function ```sql``` returns an instance of a ```QueryN``` where N is input arity. Concretely a query with two arguments, String and Int returns an instance of
 
@@ -58,7 +58,7 @@ Sqltyped does not provide any connection pooling or transaction management solut
 <a id="records"></a>
 # Working with records
 
-## Introduction
+### Introduction
 
 Record is a type safe list of key-value pairs. Scala does not have a native record system but they can be emulated with HLists. Before going into details how to do that let's just recap how records differ from case classes, a native Scala construct.
 
@@ -109,7 +109,7 @@ as a HList of key/value pairs. A bit verbose but naming is optional.
     val p = (name -> "Joe") :: (age -> 36) :: HNil
 ```
 
-## Using records
+### Using records
 
 Basic data access and data modifications are supported.
 
@@ -165,6 +165,6 @@ Like mapping over record fields.
 We have to define toUpper as a polymorphic function. If a value is of type
 String, we upcase it. For other types we just use identity function.
 
-## JSON example
+### JSON example
 
 TBD
