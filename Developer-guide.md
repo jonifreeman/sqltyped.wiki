@@ -54,7 +54,7 @@ Typer infers input and output types of a statement by reading column types from 
 
 ## Phase 4: analyze AST
 
-In analysis phase types are refined. For instance by analyzing the query we can infer that a following query always returns exactly one row: ```select count(1) from person where age > ?```. Thus, its type can be refined from the initial type ```Int => List[Long]``` to be more exact ```Int => Long```.
+In analysis phase types are refined. For instance by analyzing a query we can infer that the following query always returns exactly one row: ```select count(1) from person where age > ?```. Thus, its type can be refined from the initial type ```Int => List[Long]``` to a more exact ```Int => Long```.
 
 ```scala
     Analyzer.refine(stmt: TypedStatement): ?[TypedStatement]
