@@ -69,3 +69,33 @@ Finally Scala AST is generated and embedded into compiled program.
 ```
 
 # Dialects
+
+Various SQL dialects can be supported by providing an implementation of
+
+```scala
+    trait Dialect {
+      def parser: SqlParser
+      def typer(schema: Schema): Typer
+    }
+```
+
+## Extending SQL syntax
+
+Dialect specific SQL syntax is added by extending generic SqlParser. For instance, MysqlDialect adds support for ```ON DUPLICATE KEY UPDATE``` by adding following parsing to parsing of insert statements.
+
+```scala
+    lazy val onDuplicateKey = 
+      "on".i ~> "duplicate".i ~> "key".i ~> "update".i ~> repsep(assignment, ",")
+```
+ 
+## Extending built-in database functions
+
+Typer contains types of built-in functions provided by the database. New function definitions can be added there by extending ```extraAggregateFunctions``` or ```extraScalarFunctions```. For instance, MysqlDialect adds a defintion of ```datediff``` function.
+
+```scala
+    override def extraScalarFunctions = Map(
+      "datediff"  -> (f2(date, date) -> option(int))
+    )
+```
+
+Functions are typed using a small DSL. ```f2(date, date) -> option(int)``` gives a type ```(Date, Date) => Option[Int]```.
