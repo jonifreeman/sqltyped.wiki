@@ -11,7 +11,7 @@ into this:
 ```scala
     new Query1[Int, (name.type, String) :: (age.type, Int) :: HNil] { 
       def apply(i1: Int)(implicit conn: Connection) = {
-        val stmt = conn.prepareStatement(sql)
+        val stmt = conn.prepareStatement("select name, age from person where age > ?")
         stmt.setInt(i1)
         withResultSet(stmt) { rs =>
           val rows = collection.mutable.ListBuffer[(name.type, String) :: (age.type, Int) :: HNil]()
