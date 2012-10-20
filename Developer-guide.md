@@ -9,8 +9,8 @@ The sqltyped macro is a minicompiler which takes SQL string as an input and outp
 into this:
 
 ```scala
-    new Query1[I1, (name.type, String) :: (age.type, Int) :: HNil] { 
-      def apply(i1: I1)(implicit conn: Connection) = {
+    new Query1[Int, (name.type, String) :: (age.type, Int) :: HNil] { 
+      def apply(i1: Int)(implicit conn: Connection) = {
         val stmt = conn.prepareStatement(sql)
         stmt.setInt(i1)
         withResultSet(stmt) { rs =>
@@ -23,6 +23,8 @@ into this:
       }
     }
 ```
+
+It does the conversion in several phases.
 
 ![Phases](https://raw.github.com/jonifreeman/sqltyped/master/docs/phases.png)
 
