@@ -22,11 +22,15 @@ Next phase resolves all table references to point to a concrete table. For insta
 
 ## Phase 3: type AST
 
+Typer infers input and output types of a statement by reading column types from database schema.
+
 ```scala
     Typer.infer(stmt: Statement[Table], useInputTags: Boolean): ?[TypedStatement]
 ```
 
 ## Phase 4: analyze AST
+
+In analysis phase types are refined. For instance by analyzing the query we can infer that a following query always returns exactly one row: ```select count(1) from person where age > ?```. Thus, its type can be refined from the initial type ```Int => List[Long]``` to be more exact ```Int => Long```.
 
 ```scala
     Analyzer.refine(stmt: TypedStatement): ?[TypedStatement]
