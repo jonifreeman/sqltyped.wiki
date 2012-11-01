@@ -214,7 +214,7 @@ String, we upcase it. For other types we just use identity function.
 
 ### JSON example
 
-One particular advantage of records over case classes is that it is possible to implement polymorphic functions without resorting to reflection. As a concrete example, let's see how a record could be converted to a JSON string.
+One particular advantage of records over case classes is that it is possible to implement polymorphic functions without resorting to runtime reflection. As a concrete example, let's see how a record could be converted to a JSON string.
 
 ```scala
     object JSON {
