@@ -192,7 +192,7 @@ Basic data access and data modifications are supported.
     res5: Int = 3
 ```
 
-Advanced use is possible by using HList utilities provided by Shapeless. 
+Advanced use is possible by using HList utilities provided by [Shapeless](https://github.com/milessabin/shapeless). 
 Like mapping over record fields.
 
 ```scala
@@ -213,5 +213,9 @@ We have to define toUpper as a polymorphic function. If a value is of type
 String, we upcase it. For other types we just use identity function.
 
 ### JSON example
+
+TBD
+
+# Building queries dynamically
 
 TBD
