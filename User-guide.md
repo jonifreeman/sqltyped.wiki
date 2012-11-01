@@ -223,13 +223,13 @@ One particular advantage of records over case classes is that it is possible to 
           case (k, v) => "\\"" + keyAsString(k) + "\\":" + v.toString 
         }
         implicit def stringToJSON[K, V <% String] = at[(K, V)] { 
-          case (k, v) => "\"" + keyAsString(k) + "\":\"" + v + "\""
+          case (k, v) => "\\"" + keyAsString(k) + "\\":\\"" + v + "\\""
         }
         implicit def boolToJSON[K, V <% Boolean] = at[(K, V)] { 
-          case (k, v) => "\"" + keyAsString(k) + "\":" + v.toString 
+          case (k, v) => "\\"" + keyAsString(k) + "\\":" + v.toString 
         }
         implicit def tstampToJSON[K, V <% java.sql.Timestamp] = at[(K, V)] { 
-          case (k, v) => "\"" + keyAsString(k) + "\":\"" + v.toString + "\""
+          case (k, v) => "\\"" + keyAsString(k) + "\\":\\"" + v.toString + "\\""
         }
         implicit def optionToJSON[K, V](implicit c: Case1[(K, V)]) = at[(K, Option[V])] { 
           case (k, Some(v)) => fieldToJSON((k, v)).toString
@@ -254,7 +254,7 @@ We begin by introducing a function ```fieldToJSON``` which can convert a record 
 
 ```scala
     implicit def numToJSON[K, V <% Number] = at[(K, V)] { 
-      case (k, v) => "\"" + keyAsString(k) + "\":" + v.toString 
+      case (k, v) => "\\"" + keyAsString(k) + "\\":" + v.toString 
     }
 ```
 
@@ -270,6 +270,33 @@ Handling Option type is pretty straightforward too.
 ```
 
 To render a field ```(K, Option[V])``` we need an evidence that ```(K, V)``` can be rendered as JSON. The evidence is enforced by adding an implicit parameter ```Case1[(K, V)]```. When the value is Some, we extract the value and render it by recursively calling ```fieldToJSON``` function. In case of None, nothing is rendered.
+
+Then we introduce a function which can render one record as a JSON object.
+
+```scala
+    def toJSON[R <: HList](record: R)(implicit foldMap: MapFolder[R, String, fieldToJSON.type]): String = {
+      val concat = (s1: String, s2: String) => if (s2 != "") s1 + "," + s2 else s1
+
+      "{" + (record.foldMap("")(fieldToJSON)(concat)) + "}"
+    }
+```
+
+[Shapeless](https://github.com/milessabin/shapeless) provides many functions to work with HLists. Here we utilize ```foldMap``` which is a combination of common fold and map functions. Our ```foldMap``` folds over records by mapping each field with ```fieldToJSON``` and builds a String. Scala can't infer the types here, that's why they are explicitly listed here: ```foldMap: MapFolder[R, String, fieldToJSON.type]```.
+
+Finally, a function to render a List of records as a JSON array is introduced.
+
+```scala
+    def toJSON[R <: HList](records: List[R])(implicit foldMap: MapFolder[R, String, fieldToJSON.type]): String = 
+      (records map (r => toJSON(r))).mkString("[", ",", "]")
+```
+
+Now we have a function which can convert query results to JSON.
+
+```scala
+    scala> val rows = sql("select id, name as fname, age from person limit 100").apply
+    scala> JSON.toJSON(rows)
+    res0: String = [{"id":1,"fname":"joe","age":36},{"id":2,"fname":"moe","age":14}]
+```
 
 
 
