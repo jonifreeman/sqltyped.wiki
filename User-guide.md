@@ -269,7 +269,7 @@ Handling Option type is pretty straightforward too.
     }
 ```
 
-To render a field ```(K, Option[V])``` we need an evidence that ```(K, V)``` can be rendered as JSON. The evidence is enforced by adding an implicit parameter ```Case1[(K, V)]```. When the value is Some, we extract the value and render it by recursively calling ```fieldToJSON``` function. In case of None, nothing is rendered.
+To render a field ```(K, Option[V])``` we need an evidence that ```(K, V)``` can be rendered as JSON too. The evidence is enforced by adding an implicit parameter ```Case1[(K, V)]```. When the value is Some, we extract the value and render it by recursively calling ```fieldToJSON``` function. In case of None, nothing is rendered.
 
 Then we introduce a function which can render one record as a JSON object.
 
@@ -281,7 +281,7 @@ Then we introduce a function which can render one record as a JSON object.
     }
 ```
 
-[Shapeless](https://github.com/milessabin/shapeless) provides many functions to work with HLists. Here we utilize ```foldMap``` which is a combination of common fold and map functions. Our ```foldMap``` folds over records by mapping each field with ```fieldToJSON``` and builds a String. Scala can't infer the types here, that's why they are explicitly listed here: ```foldMap: MapFolder[R, String, fieldToJSON.type]```.
+[Shapeless](https://github.com/milessabin/shapeless) provides many functions to work with HLists. Here we utilize ```foldMap``` which is a combination of common fold and map functions. Our ```foldMap``` folds over records by mapping each field with ```fieldToJSON``` and builds a String. Scala can't infer the types here, that's why they are explicitly listed in: ```foldMap: MapFolder[R, String, fieldToJSON.type]```.
 
 Finally, a function to render a List of records as a JSON array is introduced.
 
