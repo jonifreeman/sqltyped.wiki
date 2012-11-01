@@ -1,4 +1,5 @@
-# Configure
+
+# Configuration
 
 ### Compile time configuration
 
@@ -98,7 +99,6 @@ There's a separate function called ```sqlt``` (t as tagged) which tags input par
     scala> q.apply(tag[person](1))
     res2: Option[shapeless.::[(Columns.name.type, String),shapeless.::[(Columns.age.type, Int),shapeless.HNil]]] = Some((Columns$name$@d6d0dbe,joe) :: (Columns$age$@72a13bd4,36) :: HNil)
 ```
-
 
 
 <a id="records"></a>
