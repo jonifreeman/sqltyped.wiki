@@ -248,7 +248,7 @@ One particular advantage of records over case classes is that it is possible to 
     }
 ```
 
-Whoa! That needs some explanations...
+Whoa! That begs an explanation.
 
 We begin by introducing a function ```fieldToJSON``` which can convert a record field to a JSON field. Remember that a record field is simply a tuple ```(K, V)```. First some primitive types are handled. 
 
