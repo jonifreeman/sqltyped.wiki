@@ -220,7 +220,7 @@ One particular advantage of records over case classes is that it is possible to 
     object JSON {
       object fieldToJSON extends Poly1 {
         implicit def numToJSON[K, V <% Number] = at[(K, V)] { 
-          case (k, v) => "\"" + keyAsString(k) + "\":" + v.toString 
+          case (k, v) => "\\"" + keyAsString(k) + "\\":" + v.toString 
         }
         implicit def stringToJSON[K, V <% String] = at[(K, V)] { 
           case (k, v) => "\"" + keyAsString(k) + "\":\"" + v + "\""
