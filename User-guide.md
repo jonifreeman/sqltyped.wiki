@@ -1,4 +1,4 @@
-
+<a id="config"></a>
 # Configuration
 
 ### Compile time configuration
