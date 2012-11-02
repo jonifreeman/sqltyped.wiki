@@ -282,7 +282,16 @@ Then we introduce a function which can render one record as a JSON object.
     }
 ```
 
-[Shapeless](https://github.com/milessabin/shapeless) provides many functions to work with HLists. Here we utilize ```foldMap``` which is a combination of common fold and map functions. Our ```foldMap``` maps over each field in a record by using function ```fieldToJSON```, it then folds over those and builds a String. Scala can't infer the types here, that's why they are explicitly listed in: ```foldMap: MapFolder[R, String, fieldToJSON.type]```.
+[Shapeless](https://github.com/milessabin/shapeless) provides many functions to work with HLists. Here we utilize ```foldMap``` which is a combination of common fold and map functions. Our ```foldMap``` maps over each field in a record by using function ```fieldToJSON```, it then folds over those and builds a String. Scala can't infer the types here, that's why they are explicitly listed in: ```foldMap: MapFolder[R, String, fieldToJSON.type]```. If it could, the essence of that function would be more clear:
+
+```scala
+    def toJSON[R <: HList](record: R) = {
+      val concat = (s1: String, s2: String) => if (s2 != "") s1 + "," + s2 else s1
+
+      "{" + (record.foldMap("")(fieldToJSON)(concat)) + "}"
+    }
+```
+
 
 Finally, a function to render a List of records as a JSON array is introduced.
 
