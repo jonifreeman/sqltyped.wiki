@@ -212,6 +212,7 @@ Like mapping over record fields.
 We have to define toUpper as a polymorphic function. If a value is of type
 String, we upcase it. For other types we just use identity function.
 
+<a id="json_example"></a>
 ### JSON example
 
 One particular advantage of records over case classes is that it is possible to implement polymorphic functions without resorting to runtime reflection. As a concrete example, let's see how a record could be converted to a JSON string.
