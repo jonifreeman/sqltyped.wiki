@@ -51,7 +51,23 @@ To execute the statement a connection to database is needed.
     val rows = q(20)
 ```
 
+SQL select statement returns results as records. See [Working with records](#records).
 
+```scala
+    rows map (_.show) mkString("\n")
+    // { name = joe, age = 36 }
+    // { name = moe, age = 14 }
+```
+
+In addition to function ```sql``` there's a couple of specialized versions.
+
+* ```sqlk```
+
+Works like ```sql``` but returns generated keys as a result. Useful in some SQL insert cases.
+
+* ```sqlt```
+
+Works like ```sql``` but tags input arguments too. See [Tagging](#tagging).
 
 # Connection & transaction management
 
