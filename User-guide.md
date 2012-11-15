@@ -36,6 +36,23 @@ Function ```sql``` returns an instance of a ```QueryN``` where N is input arity.
 
 To execute the query with ```apply``` function, an implicit ```java.sql.Connection``` must be available.
 
+# Defining and executing SQL statements
+
+SQL statements are defined with function ```sql```.
+
+```scala
+    val q = sql("select age, name from person where age > ?")
+```
+
+To execute the statement a connection to database is needed.
+
+```scala
+    implicit val conn = ...
+    val rows = q(20)
+```
+
+
+
 # Connection & transaction management
 
 Sqltyped does not provide any connection pooling or transaction management solution. Existing solutions can be used instead. The integration is easy, just expose a connection as an implicit parameter as in following Slick example.
