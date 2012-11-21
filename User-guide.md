@@ -292,7 +292,7 @@ Record fields are rendered with function ```fieldToJSON```. Remember that a reco
 
 ```scala
     implicit def value[K, V](implicit c: toJSON.Case1[V]) = at[(K, V)] {
-      case (k, v) => "\"" + keyAsString(k) + "\":" + toJSON(v)
+      case (k, v) => "\\"" + keyAsString(k) + "\\":" + toJSON(v)
     }
 ```
 
