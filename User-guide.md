@@ -252,9 +252,9 @@ One particular advantage of records over case classes is that it is possible to 
 ```scala
     object toJSON extends Poly1 {
       implicit def numToJSON[V <% Number] = at[V](_.toString)
-      implicit def stringToJSON[V <% String] = at[V]("\"" + _.toString + "\"")
+      implicit def stringToJSON[V <% String] = at[V]("\\"" + _.toString + "\\"")
       implicit def boolToJSON[V <% Boolean] = at[V](_.toString)
-      implicit def dateToJSON[V <% java.util.Date] = at[V]("\"" + _.toString + "\"")
+      implicit def dateToJSON[V <% java.util.Date] = at[V]("\\"" + _.toString + "\\"")
 
       implicit def seqToJSON[V, L <% Seq[V]](implicit c: Case1[V]) = 
         at[L](_.map(v => toJSON(v)).mkString("[", ",", "]"))
@@ -267,7 +267,7 @@ One particular advantage of records over case classes is that it is possible to 
 
       object fieldToJSON extends Poly1 {
         implicit def value[K, V](implicit c: toJSON.Case1[V]) = at[(K, V)] {
-          case (k, v) => "\"" + keyAsString(k) + "\":" + toJSON(v)
+          case (k, v) => "\\"" + keyAsString(k) + "\\":" + toJSON(v)
         }
 
         implicit def option[K, V](implicit c: Case1[(K, V)]) = at[(K, Option[V])] { 
