@@ -340,6 +340,75 @@ Now we have a function which can convert query results to JSON.
 Module ```sqltyped-json4s``` contains ready made implementation which uses [json4s](https://github.com/json4s/json4s) for JSON rendering.
 
 
-# Building queries dynamically
+<a id="runtime"></a>
+# Runtime query building
 
-TBD
+To infer the types the SQL statement must be known statically at compile time. But what if we have to build the SQL at runtime? Say for instance that some parts of the query depends on user input. Turns out that if we relax the inference requirements a bit we can add some support for runtime query building.
+
+When the SQL is fully known at compile time we can use full type inference:
+
+```scala
+sql("select age, name from person where age > ? and name = ?")
+
+// Inferred type will be:
+(Int, String) => List[{ age: Int, name: String }]
+```
+
+To support runtime query building we do not try to infer the types of input parameters:
+
+```scala
+sql"select age, name from person where $whereExpr"
+
+// Inferred type will be:
+Seq[Any] => List[{ age: Int, name: String }]
+```
+
+Note, we changed to interpolation syntax. It allows building of where-part of the SQL statement dynamically. Here sqlτyped macro only parses the beginning of the statement to infer the return types. Input parameters are not inferred and therefore can't be verified at compile time. Now we can build rest of the query at runtime:
+
+```scala
+scala> val where = "age > ?" + " and " + "age < ?"
+scala> val orderBy = "age"
+scala> val q = sql"select name from person where $where order by $orderBy"
+scala> q.apply(Seq(5, 100))
+res0: List[String] = List("moe", "joe")
+```
+
+If you find string concatenation lame (which it of course is) you can quickly craft a small lib which lets you compose the where part of the query. As in the example below.
+
+```scala
+sealed trait Expr {
+  def sql: String = this match {
+    case Predicate(e, _) => e
+    case And(l, r) => "(" + l.sql + " and " + r.sql + ")"
+    case Or(l, r) => "(" + l.sql + " or " + r.sql + ")"
+  }
+
+  def args: Seq[Any] = this match {
+    case Predicate(_, as) => as
+    case And(l, r) => l.args ++ r.args
+    case Or(l, r) => l.args ++ r.args
+  }
+
+  def and(other: Expr) = And(this, other)
+  def or(other: Expr)  = Or(this, other)
+}
+
+case class Predicate(sqlExpr: String, arguments: Seq[Any]) extends Expr
+case class And(l: Expr, r: Expr) extends Expr
+case class Or(l: Expr, r: Expr) extends Expr
+
+def pred(sql: String, args: Any*) = Predicate(sql, args)
+```
+
+Query composition is now a lot nicer:
+ 
+```scala
+val p1 = pred("age > ?", 15)
+val p2 = pred("age < ?", 2)
+val p3 = pred("length(name) < ?", 6)
+
+val expr = (p1 or p2) and p3
+
+sql"select name from person where ${expr.sql}".apply(expr.args)
+```
+
