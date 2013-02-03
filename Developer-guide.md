@@ -60,6 +60,10 @@ In analysis phase types are refined. For instance by analyzing a query we can in
     Analyzer.refine(stmt: TypedStatement): ?[TypedStatement]
 ```
 
+### Optional phase: Fallback to JDBC based inference
+
+sqlτyped uses custom SQL parsers to parse the SQL statements. The advantage of custom parsing is that it enables better type inference. It is possible to do more thorough query analysis compared to what JDBC API provides. In addition, some JDBC drivers are notoriously bad when it comes to query analysis (MySQL, I'm looking at you ;). The disadvantage of custom parsing is that it will take some time to polish parsers to support all quirks and nonstandard syntax of all SQL dialects. To get a best of both worlds, sqlτyped first tries its more exact inference analysis and if it fails fallsback to JDBC based analysis.
+
 ### Phase 5: code generation
 
 Finally Scala AST is generated and embedded into compiled program. 
