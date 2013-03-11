@@ -9,6 +9,7 @@ The macro needs a connection to the database at compile time to read schema meta
 * sqltyped.driver
 * sqltyped.username
 * sqltyped.password
+* sqltyped.schema (optional)
 
 In addition, the macro needs an instance of Configuration which can be passed as an implicit parameter.
 
