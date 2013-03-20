@@ -342,7 +342,7 @@ Module ```sqltyped-json4s``` contains ready made implementation which uses [json
 
 
 <a id="runtime"></a>
-# Runtime query building (since sqlτyped 0.2.0)
+# Runtime query building
 
 To infer the types the SQL statement must be known statically at compile time. But what if we have to build the SQL at runtime? Say for instance that some parts of the query depends on user input. Turns out that if we relax the inference requirements a bit we can add some support for runtime query building.
 
