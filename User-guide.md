@@ -371,7 +371,7 @@ If query returns Date, Time or Timestamp add a proper Show instance to scope:
 
 ```scala
 implicit object ShowTimestamp extends Show[java.sql.Timestamp] {
-  def def show(tstamp: java.sql.Timestamp) = tstamp.toString
+  def show(tstamp: java.sql.Timestamp) = tstamp.toString
 }
 ```
 
