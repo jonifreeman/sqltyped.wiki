@@ -346,12 +346,15 @@ Module ```sqltyped-json4s``` contains ready made implementation which uses [json
 
 ```scala
 scala> import sqltyped.json4s
+scala> implicit val formats = org.json4s.DefaultFormats 
 scala> val rows = sql("select id, name as fname, age from person limit 100").apply
 scala> JSON.compact(rows)
 res0: String = [{"id":1,"fname":"joe","age":36},{"id":2,"fname":"moe","age":14}]
 ```
 
 ### CSV
+
+```scala
 scala> val rows = sql("select id, name as fname, age from person limit 100").apply
 scala> CSV.fromList(rows.values)
 res1: String = 
@@ -363,6 +366,16 @@ res2: String =
 "1";"joe";"36"
 "2";"moe";"14"
 ```
+
+If query returns Date, Time or Timestamp add a proper Show instance to scope:
+
+```scala
+implicit object ShowTimestamp extends Show[java.sql.Timestamp] {
+  def def show(tstamp: java.sql.Timestamp) = tstamp.toString
+}
+```
+
+
 
 <a id="runtime"></a>
 # Runtime query building
