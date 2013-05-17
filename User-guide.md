@@ -340,6 +340,29 @@ res0: String = [{"id":1,"fname":"joe","age":36},{"id":2,"fname":"moe","age":14}]
 
 Module ```sqltyped-json4s``` contains ready made implementation which uses [json4s](https://github.com/json4s/json4s) for JSON rendering.
 
+# Conversions to common formats
+
+### JSON
+
+```scala
+scala> import sqltyped.json4s
+scala> val rows = sql("select id, name as fname, age from person limit 100").apply
+scala> JSON.compact(rows)
+res0: String = [{"id":1,"fname":"joe","age":36},{"id":2,"fname":"moe","age":14}]
+```
+
+### CSV
+scala> val rows = sql("select id, name as fname, age from person limit 100").apply
+scala> CSV.fromList(rows.values)
+res1: String = 
+"1","joe","36"
+"2","moe","14"
+
+scala> CSV.fromList(rows.values, separator = ";")
+res2: String = 
+"1";"joe";"36"
+"2";"moe";"14"
+```
 
 <a id="runtime"></a>
 # Runtime query building
