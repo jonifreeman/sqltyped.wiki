@@ -14,12 +14,9 @@ The macro needs a connection to the database at compile time to read schema meta
 In addition, the macro needs an instance of Configuration which can be passed as an implicit parameter.
 
 ```scala
-object Tables { trait person; trait job_history }
 object Columns { object name; object age; object salary; object count; object avg }
-implicit val c = Configuration(Tables, Columns)
+implicit val c = Configuration(Columns)
 ```
-
-In object ```Tables``` you need to create a type for each table. These types will be used when tagging PK and FK columns. See [Tagging](#tagging).
 
 In object ```Columns``` you need to create a type for each column accessed with record syntax. See [Working with records](#records).
 
@@ -92,6 +89,13 @@ db withSession {
 
 <a id="tagging"></a>
 # Tagging
+
+```scala
+object Tables { trait person; trait job_history }
+implicit val c = Configuration(Tables, Columns)
+```
+
+To enable tagging you need to create a type for each table and pass those to ```Configuration```. These types will be used when tagging PK and FK columns.
 
 If a column is a primary or foreign key its type is tagged. For instance, a column which
 references 'person.id' is typed as ```Long @@ person```. That funny little @@ symbol is a type tag
