@@ -379,6 +379,13 @@ implicit object ShowTimestamp extends Show[java.sql.Timestamp] {
 }
 ```
 
+### Untyped List
+
+```scala
+scala> val rows = sql("select name, age from person limit 100").apply
+scala> Record.toTupleLists(rows)
+res2: List[List[(String, Any)]] = List(List(("name", "joe"), ("age", 36)), List(("name", "moe"), ("age", 14)))
+```
 
 
 <a id="runtime"></a>
