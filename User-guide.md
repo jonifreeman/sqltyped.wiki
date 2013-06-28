@@ -22,6 +22,20 @@ In object ```Columns``` you need to create a type for each column accessed with 
 
 Note, future versions will automatically create these types by using macro types (not available in Scala yet).
 
+Support for multiple compile time data sources is enabled by bringing configuration name into scope by:
+
+```scala
+implicit object mydb1config extends ConfigurationName
+```
+
+The above configuration reads following system properties to establish a connection to database at compile time:
+
+* sqltyped.mydb1config.url
+* sqltyped.mydb1config.driver
+* sqltyped.mydb1config.username
+* sqltyped.mydb1config.password
+
+
 ### Runtime configuration
 
 Function ```sql``` returns an instance of a ```QueryN``` where N is input arity. Concretely a query with two arguments, String and Int returns an instance of
