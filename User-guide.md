@@ -81,9 +81,19 @@ Works like ```sql``` but returns generated keys as a result. Useful in some SQL 
 
 Works like ```sql``` but tags input arguments too. See [Tagging](#tagging).
 
+* ```sqlj```
+
+Sqlτyped uses custom SQL parsers to parse the SQL statements. The advantage of custom parsing is that it enables better type inference. It is possible to do more thorough query analysis compared to what JDBC API provides. If custom parser fails to parse the SQL statement a fallback to JDBC based metadata is performed. When that happens, a compilation warning is emitted:
+
+    Fallback to JDBC metadata. Please file a bug at https://github.com/jonifreeman/sqltyped/issues
+
+If you submit a bug to the issue tracker there's a good chance that the parser is enhanced to accept the SQL statement which it failed to parse.
+
+Function ```sqlj``` can be used to completely by-pass custom parser and use directly JDBC based inference.
+
 # Connection & transaction management
 
-Sqltyped does not provide any connection pooling or transaction management solution. Existing solutions can be used instead. The integration is easy, just expose a connection as an implicit parameter as in following Slick example.
+Sqlτyped does not provide any connection pooling or transaction management solution. Existing solutions can be used instead. The integration is easy, just expose a connection as an implicit parameter as in following Slick example.
 
 ```scala
 import scala.slick.session.Database
