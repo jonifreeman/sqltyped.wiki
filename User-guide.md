@@ -378,7 +378,7 @@ Set the system property 'sqltyped.enable-timer' and compilation time breakdown o
 * 1st stmt: ~1000ms
 * Rest: ~10 - 50ms each
 
-To compile 100 SQL statements on this project takes 2s - 6s on my machine.
+To compile 100 SQL statements in this project takes 2s - 6s on my machine.
 
 ## 2. Records
 
