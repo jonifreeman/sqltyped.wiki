@@ -1,3 +1,5 @@
+**NOTE! This documents upcoming 0.4.0 version. 0.4.0-SNAPSHOT can be found in Sonatype repos. **
+
 <a id="config"></a>
 # Configuration
 
@@ -10,17 +12,6 @@ The macro needs a connection to the database at compile time to read schema meta
 * sqltyped.username
 * sqltyped.password
 * sqltyped.schema (optional)
-
-In addition, the macro needs an instance of Configuration which can be passed as an implicit parameter.
-
-```scala
-object Columns { object name; object age; object salary; object count; object avg }
-implicit val c = Configuration(Columns)
-```
-
-In object ```Columns``` you need to create a type for each column accessed with record syntax. See [Working with records](#records).
-
-Note, future versions will automatically create these types by using macro types (not available in Scala yet).
 
 Support for multiple compile time data sources is enabled by bringing configuration name into scope by:
 
@@ -483,4 +474,25 @@ val expr = (p1 or p2) and p3
 
 sql"select name from person where ${expr.sql}".apply(expr.args)
 ```
+<a id="performance"></a>
+# Notes about compilation performance
+
+It is important to understand the effect of compile time metaprogramming on compilation times to not increase compilation times too much. Performance analysis of sqlτyped can be split to two parts.
+
+## 1. Processing of SQL statements
+
+Set the system property 'sqltyped.enable-timer' and compilation time breakdown of each SQL statement is printed during compilation. Processing of the first SQL statement is slowest as the database schema needs to read. On my current project the timings are around (this is just to get an idea, timings of your project will be different):
+
+* 1st stmt: ~1000ms
+* Rest: ~10 - 50ms each
+
+To compile 100 SQL statements on this project takes 2s - 6s on my machine.
+
+## 2. Records
+
+sqlτyped models rows returned by SQL statements as records. A record is an HList. HList is a data structure where the compiler keeps track of a type of each element in the HList. Thus working with large HLists can put quite a burden on the compiler. I have noticed some nasty compiler performance degradation when the size of the HList gets bigger than ~35. To mitigate this consider:
+
+* Avoid 'SELECT *' on tables having many columns.
+* Do not select columns you don't need.
+* If you still have a query returing many columns consider moving logic which processes those rows to a separate file. This can help incremental compilation (but won't help clean compiles). 
 
