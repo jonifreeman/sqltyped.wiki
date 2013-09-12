@@ -188,56 +188,45 @@ val p = Person { name = "Joe", age = 36 }
 Now, of course that's not valid Scala syntax. Like said, we do not have a first-class record system available. Fortunately emulating those with HLists turns out to work quite ok (compilation failures are sometimes pretty horrendous though :).
 
 ```scala
-object name
-object age
-type Person = (name.type, String) :: (age.type, Int) :: HNil
-
-val p: Person = (name -> "Joe") :: (age -> 36) :: HNil
+val p = ("name" ->> "Joe") :: ("age" ->> 36) :: HNil
 ```
 
-We defined types for record keys: name and age. Then defined a record
-as a HList of key/value pairs. A bit verbose but naming is optional.
-
-```scala
-object name
-object age
-
-val p = (name -> "Joe") :: (age -> 36) :: HNil
-```
+A record field is created with function '->>'. The resulting type will be FieldType[K, V] where K is a singleton type of String literal represeting the key of a field. To read more about singleton types (and records) see [Shapeless](https://github.com/milessabin/shapeless).
 
 ### Using records
 
 Basic data access and data modifications are supported.
 
 ```scala
-scala> val p = (name -> "Joe") :: (age -> 36) :: HNil
+scala> import sqltyped._
+scala> import shapeless._
+scala> val p = ("name" ->> "Joe") :: ("age" ->> 36) :: HNil
 
 scala> p.show
 res0: String = { name = Joe, age = 36 }
-scala> p get name
+scala> p get "name"
 res1: String = Joe
 
-scala> object lname
-scala> p get lname
-<console>:19: error: No such key lname.type
-              p get lname
+scala> p get "lname"
+<console>:19: error: No field String("lname") in record ....
+              p get "lname"
 
-scala> val p2 = (lname -> "Doe") :: p
+scala> val p2 = ("lname" ->> "Doe") :: p
 scala> p2.show
 scala> res2: String = { lname = Doe, name = Joe, age = 36 }
-scala> p2 get lname
+scala> p2 get "lname"
 res3: String = Doe
 
-scala> val p3 = p removeKey name
+scala> val p3 = p - "name"
 scala> p3.show
 res3: String = { age = 36 }
 
-scala> val p4 = p renameKey(name, lname)
+scala> val p4 = p renameField("name", "lname")
 scala> p4.show
 res4: String = { lname = Joe, age = 36 }
 
-scala> val p5 = p.modify(name)((s: String) => s.length)
-scala> p5 get name
+scala> val p5 = p.updateWith("name")(_.length)
+scala> p5 get "name"
 res5: Int = 3
 ```
 
@@ -245,12 +234,13 @@ Advanced use is possible by using HList utilities provided by [Shapeless](https:
 Like mapping over record fields.
 
 ```scala
+import shapeless.record.{field, FieldType}
 object toUpper extends Poly1 {
-  implicit def stringToUpper[K] = at[(K, String)] {
-    case (k, v) => (k, v.toUpperCase)
+  implicit def stringToUpper[F] = at[FieldType[F, String]] {
+    f => field[F](f.toUpperCase)
   }
 
-  implicit def otherTypes[K, V] = at[(K, V)](identity)
+  implicit def otherTypes[X] = at[X](identity)
 }
 
 scala> val p6 = p map toUpper
@@ -260,101 +250,6 @@ res6: String = { name = JOE, age = 36 }
 
 We have to define toUpper as a polymorphic function. If a value is of type
 String, we upcase it. For other types we just use identity function.
-
-<a id="json_example"></a>
-### JSON example
-
-One particular advantage of records over case classes is that it is possible to implement polymorphic functions without resorting to runtime reflection. As a concrete example, let's see how a record could be converted to a JSON string.
-
-```scala
-object toJSON extends Poly1 {
-  implicit def numToJSON[V <% Number] = at[V](_.toString)
-  implicit def stringToJSON[V <% String] = at[V]("\\"" + _.toString + "\\"")
-  implicit def boolToJSON[V <% Boolean] = at[V](_.toString)
-  implicit def dateToJSON[V <% java.util.Date] = at[V]("\\"" + _.toString + "\\"")
-
-  implicit def seqToJSON[V, L <% Seq[V]](implicit c: Case1[V]) = 
-    at[L](_.map(v => toJSON(v)).mkString("[", ",", "]"))
-
-  implicit def recordToJSON[R <: HList](implicit foldMap: MapFolder[R, String, fieldToJSON.type]) = {
-    val concat = (s1: String, s2: String) => if (s2 != "") s1 + "," + s2 else s1
-
-    at[R](r => "{" + (r.foldMap("")(fieldToJSON)(concat)) + "}")
-  }
-
-  object fieldToJSON extends Poly1 {
-    implicit def value[K, V](implicit c: toJSON.Case1[V]) = at[(K, V)] {
-      case (k, v) => "\\"" + keyAsString(k) + "\\":" + toJSON(v)
-    }
-
-    implicit def option[K, V](implicit c: Case1[(K, V)]) = at[(K, Option[V])] { 
-      case (k, Some(v)) => fieldToJSON((k, v)).toString
-      case (k, None) => ""
-    } 
-  }
-}
-```
-
-Whoa! That begs an explanation.
-
-We begin by introducing a function ```toJSON``` which can convert Scala values to a JSON values. First some primitive types are handled. 
-
-```scala
-implicit def numToJSON[V <% Number] = at[V](_.toString)
-```
-
-That case handles value ```(V <% Number)```. That is, any value which can be converted to a Number. The implementation renders it as JSON value. Other primitives are rendered in a same way.
-
-Record fields are rendered with function ```fieldToJSON```. Remember that a record field is simply a tuple ```(K, V)```.
-
-```scala
-implicit def value[K, V](implicit c: toJSON.Case1[V]) = at[(K, V)] {
-  case (k, v) => "\\"" + keyAsString(k) + "\\":" + toJSON(v)
-}
-```
-
-To render a field we need evidence that its value can be rendered as JSON too. The evidence is enforced by adding an implicit parameter ```toJSON.Case1[V]```.
-
-Handling Option type is pretty straightforward too.
-
-```scala
-implicit def option[K, V](implicit c: Case1[(K, V)]) = at[(K, Option[V])] { 
-  case (k, Some(v)) => fieldToJSON((k, v)).toString
-  case (k, None) => ""
-} 
-```
-
-To render a field ```(K, Option[V])``` we need an evidence that ```(K, V)``` can be rendered as JSON. When the value is Some, we extract the value and render it by recursively calling ```fieldToJSON``` function. In case of None, nothing is rendered.
-
-Then we introduce a case which can render one record as a JSON object.
-
-```scala
-implicit def recordToJSON[R <: HList](implicit foldMap: MapFolder[R, String, fieldToJSON.type]) = {
-  val concat = (s1: String, s2: String) => if (s2 != "") s1 + "," + s2 else s1
-
-  at[R](r => "{" + (r.foldMap("")(fieldToJSON)(concat)) + "}")
-}
-```
-
-[Shapeless](https://github.com/milessabin/shapeless) provides many functions to work with HLists. Here we utilize ```foldMap``` which is a combination of common fold and map functions. Our ```foldMap``` maps over each field in a record by using function ```fieldToJSON```, it then folds over those and builds a String. Scala can't infer the types here, that's why they are explicitly listed in: ```foldMap: MapFolder[R, String, fieldToJSON.type]```. If it could, the essence of that function would be more clear:
-
-```scala
-implicit def recordToJSON[R <: HList] = {
-  val concat = (s1: String, s2: String) => if (s2 != "") s1 + "," + s2 else s1
-
-  at[R](r => "{" + (r.foldMap("")(fieldToJSON)(concat)) + "}")
-}
-```
-
-Now we have a function which can convert query results to JSON.
-
-```scala
-scala> val rows = sql("select id, name as fname, age from person limit 100").apply
-scala> toJSON(rows)
-res0: String = [{"id":1,"fname":"joe","age":36},{"id":2,"fname":"moe","age":14}]
-```
-
-Module ```sqltyped-json4s``` contains ready made implementation which uses [json4s](https://github.com/json4s/json4s) for JSON rendering.
 
 # Conversions to common formats
 
