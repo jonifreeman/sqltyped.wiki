@@ -373,7 +373,7 @@ It is important to understand the effect of compile time metaprogramming on comp
 
 ## 1. Processing of SQL statements
 
-Set the system property 'sqltyped.enable-timer' and compilation time breakdown of each SQL statement is printed during compilation. Processing of the first SQL statement is slowest as the database schema needs to read. On my current project the timings are around (this is just to get an idea, timings of your project will be different):
+Set the system property 'sqltyped.enable-timer' and compilation time breakdown of each SQL statement is printed during compilation. Processing of the first SQL statement is slowest as the database schema needs to be read. On my current project the timings are around (this is just to get an idea, timings of your project will be different):
 
 * 1st stmt: ~1000ms
 * Rest: ~10 - 50ms each
@@ -386,5 +386,5 @@ sqlτyped models rows returned by SQL statements as records. A record is an HLis
 
 * Avoid 'SELECT *' on tables having many columns.
 * Do not select columns you don't need.
-* If you still have a query returing many columns consider moving logic which processes those rows to a separate file. This can help incremental compilation (but won't help clean compiles). 
+* If you still have a query returning many columns consider moving logic which processes those rows to a separate file. This can help incremental compilation (but won't help with clean compiles). 
 
