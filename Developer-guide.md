@@ -3,25 +3,30 @@
 The sqltyped macro is a minicompiler which takes SQL string as an input and outputs Scala AST. Effectively it turns this:
 
 ```scala
-    sql("select name, age from person where age > ?")
+sql("select name, age from person where age > ?")
 ```
 
 into this:
 
 ```scala
-    new Query1[Int, (name.type, String) :: (age.type, Int) :: HNil] { 
-      def apply(i1: Int)(implicit conn: Connection) = {
-        val stmt = conn.prepareStatement("select name, age from person where age > ?")
-        stmt.setInt(i1)
-        withResultSet(stmt) { rs =>
-          val rows = collection.mutable.ListBuffer[(name.type, String) :: (age.type, Int) :: HNil]()
-          while (rs.next) {
-            rows.append((name -> rs.getString(1)) :: (age -> rs.getInt(2)) :: HNil)
-          }
-          rows.toList
+{
+  val name = Witness("name")
+  val age = Witness("age")
+
+  new Query1[Int, FieldType[name.T, String] :: FieldType[age.T, Int] :: HNil] { 
+    def apply(i1: Int)(implicit conn: Connection) = {
+      val stmt = conn.prepareStatement("select name, age from person where age > ?")
+      stmt.setInt(1, i1)
+      withResultSet(stmt) { rs =>
+        val rows = collection.mutable.ListBuffer[FieldType[name.T, String] :: FieldType[age.T, Int] :: HNil]()
+        while (rs.next) {
+          rows.append("name" ->> rs.getString(1) :: "age" ->> rs.getInt(2) :: HNil)
         }
+        rows.toList
       }
     }
+  }
+}
 ```
 
 It does the conversion in several phases.
