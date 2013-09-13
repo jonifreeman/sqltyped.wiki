@@ -191,7 +191,7 @@ Now, of course that's not valid Scala syntax. Like said, we do not have a first-
 val p = ("name" ->> "Joe") :: ("age" ->> 36) :: HNil
 ```
 
-A record field is created with function '->>'. The resulting type will be FieldType[K, V] where K is a singleton type of String literal represeting the key of a field. To read more about singleton types (and records) see [Shapeless](https://github.com/milessabin/shapeless).
+A record field is created with function '->>'. The resulting type will be FieldType[K, V] where K is a singleton type of String literal representing the key of a field. To read more about singleton types (and records) see [Shapeless](https://github.com/milessabin/shapeless).
 
 ### Using records
 
