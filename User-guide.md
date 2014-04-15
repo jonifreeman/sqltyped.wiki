@@ -1,5 +1,3 @@
-**NOTE! This documents upcoming 0.4.0 version. 0.4.0-SNAPSHOT can be found in Sonatype repos.**
-
 <a id="config"></a>
 # Configuration
 
